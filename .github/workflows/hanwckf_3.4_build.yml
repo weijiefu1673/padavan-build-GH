@@ -61,7 +61,7 @@ jobs:
         fakeroot kmod cpio git python3-docutils gettext automake autopoint \
         texinfo build-essential help2man pkg-config zlib1g-dev libgmp3-dev \
         libmpc-dev libmpfr-dev libncurses5-dev libltdl-dev wget libc-dev-bin
-        sudo -E apt -yqq clean
+        sudo -E apt-get -yqq clean
         sudo -E systemctl daemon-reload
         sudo timedatectl set-timezone "$TZ"
 
@@ -99,7 +99,7 @@ jobs:
       uses: actions/upload-artifact@main
       if: env.UPLOAD_FIRMWARE == 'true'
       with:
-        name: ${{ env.SOURCE_REPO }}_${{ env.REPO_BRANCH }}_${{ inputs.target }}_${{ env.FILE_DATE }}
+        name: padavan_3.4_${{ env.SOURCE_REPO }}_${{ env.REPO_BRANCH }}_${{ inputs.target }}_${{ env.FILE_DATE }}
         path: |
           rt-n56u/trunk/images/*.trx
           rt-n56u/trunk/.config
@@ -108,10 +108,12 @@ jobs:
       uses: softprops/action-gh-release@master
       if: env.UPLOAD_RELEASE == 'true'
       with:
-        tag_name: ${{env.SOURCE_REPO}}_${{ env.REPO_BRANCH }}_${{ inputs.target }}_${{env.FILE_DATE}}
+        tag_name: padavan_3.4_${{env.SOURCE_REPO}}_${{ env.REPO_BRANCH }}_${{ inputs.target }}_${{env.FILE_DATE}}
         files: |
           rt-n56u/trunk/images/*.trx
           rt-n56u/trunk/.config
         body: |
-            Padavan固件包。
-            
+            padavan 3.4
+            IP地址：192.168.2.1
+            用户名：admin
+            密码：admin
