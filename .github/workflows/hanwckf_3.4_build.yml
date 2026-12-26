@@ -1,14 +1,4 @@
-#
-# Copyright (c) 2019-2020 P3TERX <https://p3terx.com>
-#
-# This is free software, licensed under the MIT License.
-# See /LICENSE for more information.
-#
-# https://github.com/P3TERX/Actions-OpenWrt
-# Description: Build OpenWrt using GitHub Actions
-#
-
-name: hanwckf 3.4 build
+name: hanwckf 3.4
 
 on:
   workflow_dispatch:
@@ -16,13 +6,11 @@ on:
       target:
         type: choice
         description: 'Please select the model to compile'
+        default: 'WR1200JS'
         options:
         - 'K2P'
         - 'NEWIFI3'
-        - 'RM2100'
         - 'WR1200JS'
-        - 'XY-C1'
-        default: 'K2P'
 
 permissions: write-all
 
@@ -30,20 +18,29 @@ env:
   GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
   REPO_URL: https://github.com/weijiefu1673/rt-n56u.git
   REPO_BRANCH: master
-  TNAME: WR1200JS
-  DEPENDS_FILE: depends.txt
   SETTING_SCRIPT: config/hanwckf_3.4_settings.sh
   UPLOAD_FIRMWARE: true
   UPLOAD_RELEASE: true
+  TZ: Asia/Shanghai
 
 jobs:
   build:
     runs-on: ubuntu-22.04
 
     steps:
-    - name: Checkout
-      uses: actions/checkout@main
-        
+    - name: Check Server Performance
+      run: |
+        echo "警告⚠"
+        echo "分配的服务器性能有限，若选择的插件过多，务必注意CPU性能！"
+        echo "--------------------------CPU信息--------------------------"
+        echo "CPU物理数量：$(cat /proc/cpuinfo | grep "physical id" | sort | uniq | wc -l)"
+        echo -e "CPU核心信息：$(cat /proc/cpuinfo | grep name | cut -f2 -d: | uniq -c) \n"
+        echo "--------------------------内存信息--------------------------"
+        echo "已安装内存详细信息："
+        echo -e "$(sudo lshw -short -C memory | grep GiB) \n"
+        echo "--------------------------硬盘信息--------------------------"
+        df -hT
+
     - name: Free Disk Space
       uses: jlumbroso/free-disk-space@main
       with:
@@ -64,26 +61,22 @@ jobs:
         fakeroot kmod cpio git python3-docutils gettext automake autopoint \
         texinfo build-essential help2man pkg-config zlib1g-dev libgmp3-dev \
         libmpc-dev libmpfr-dev libncurses5-dev libltdl-dev wget libc-dev-bin
-        sudo -E apt-get -y autoremove --purge
-        sudo -E apt-get -y clean
-        sudo -E timedatectl set-timezone "Asia/Shanghai"
-        
-        export BUILD_DATE=$(TZ=UTC-8 date +"%y.%m.%d_%H.%M.%S")
-        echo "BUILD_DATE=$BUILD_DATE" >> $GITHUB_ENV
-        SOURCE_REPO="$(echo $REPO_URL | awk -F '/' '{print $(NF)}')"
-        echo "SOURCE_REPO=$SOURCE_REPO" >> $GITHUB_ENV
+        sudo -E apt -yqq clean
+        sudo -E systemctl daemon-reload
+        sudo timedatectl set-timezone "$TZ"
 
+    - name: Checkout
+      uses: actions/checkout@main
+     
     - name: Clone source code
       run: |
-        git clone --depth=1 --branch $REPO_BRANCH $REPO_URL rt-n56u
+        df -hT $GITHUB_WORKSPACE
+        git clone -b $REPO_BRANCH --single-branch --depth=1 $REPO_URL rt-n56u
         cd rt-n56u
-        echo "======================="
-        lscpu | egrep "name|Core|Thread"
-        echo "======================="
-        df -h
-        echo "======================="
-        du -h --max-depth=1
-        echo "======================="
+        echo "PADAVAN_PATH=$PWD" >> $GITHUB_ENV
+        echo "FILE_DATE=$(date +"%Y%m%d")" >> $GITHUB_ENV
+        SOURCE_REPO="$(echo $REPO_URL | awk -F '/' '{print $(NF)}')"
+        echo "SOURCE_REPO=$SOURCE_REPO" >> $GITHUB_ENV
           
     - name: Load configuration
       run: |
@@ -106,7 +99,7 @@ jobs:
       uses: actions/upload-artifact@main
       if: env.UPLOAD_FIRMWARE == 'true'
       with:
-        name: Padavan_3.4_${{ inputs.target }}_${{ env.BUILD_DATE }}
+        name: ${{ env.SOURCE_REPO }}_${{ env.REPO_BRANCH }}_${{ inputs.target }}_${{ env.FILE_DATE }}
         path: |
           rt-n56u/trunk/images/*.trx
           rt-n56u/trunk/.config
@@ -115,9 +108,10 @@ jobs:
       uses: softprops/action-gh-release@master
       if: env.UPLOAD_RELEASE == 'true'
       with:
-        tag_name: ${{env.SOURCE_REPO}}_${{ env.REPO_BRANCH }}_${{ inputs.target }}_${{env.BUILD_DATE}}
+        tag_name: ${{env.SOURCE_REPO}}_${{ env.REPO_BRANCH }}_${{ inputs.target }}_${{env.FILE_DATE}}
         files: |
           rt-n56u/trunk/images/*.trx
           rt-n56u/trunk/.config
         body: |
             Padavan固件包。
+            
