@@ -13,6 +13,8 @@ cd configs/templates
 ################################################################################################
 sed -i '/CONFIG_FIRMWARE_INCLUDE_OPENVPN/d' $1.config
 sed -i '/CONFIG_FIRMWARE_INCLUDE_SSWAN/d' $1.config
+sed -i '/CONFIG_FIRMWARE_INCLUDE_OPENSSL_EC/d' $1.config
+sed -i '/CONFIG_FIRMWARE_INCLUDE_OPENSSL_EXE/d' $1.config
 sed -i '/CONFIG_FIRMWARE_INCLUDE_XUPNPD/d' $1.config
 sed -i '/CONFIG_FIRMWARE_INCLUDE_MINIDLNA/d' $1.config
 sed -i '/CONFIG_FIRMWARE_INCLUDE_FIREFLY/d' $1.config
@@ -51,14 +53,16 @@ sed -i '/CONFIG_FIRMWARE_INCLUDE_WIREGUARD/d' $1.config
 ######################################################################
 echo "CONFIG_FIRMWARE_INCLUDE_OPENVPN=y" >> $1.config
 echo "CONFIG_FIRMWARE_INCLUDE_SSWAN=n" >> $1.config
+echo "CONFIG_FIRMWARE_INCLUDE_OPENSSL_EC=y" >> $1.config
+echo "CONFIG_FIRMWARE_INCLUDE_OPENSSL_EXE=y" >> $1.config
 echo "CONFIG_FIRMWARE_INCLUDE_XUPNPD=y" >> $1.config
 echo "CONFIG_FIRMWARE_INCLUDE_MINIDLNA=n" >> $1.config
 echo "CONFIG_FIRMWARE_INCLUDE_FIREFLY=n" >> $1.config
 echo "CONFIG_FIRMWARE_INCLUDE_FFMPEG_NEW=y" >> $1.config
 echo "CONFIG_FIRMWARE_INCLUDE_TRANSMISSION=n" >> $1.config
 echo "CONFIG_FIRMWARE_INCLUDE_TRANSMISSION_WEB_CONTROL=n" >> $1.config
-echo "CONFIG_FIRMWARE_INCLUDE_ARIA=n" >> $1.config
-echo "CONFIG_FIRMWARE_INCLUDE_ARIA_WEB_CONTROL=n" >> $1.config
+echo "CONFIG_FIRMWARE_INCLUDE_ARIA=y" >> $1.config
+echo "CONFIG_FIRMWARE_INCLUDE_ARIA_WEB_CONTROL=y" >> $1.config
 echo "CONFIG_FIRMWARE_INCLUDE_SCUTCLIENT=n" >> $1.config
 echo "CONFIG_FIRMWARE_INCLUDE_GDUT_DRCOM=n" >> $1.config
 echo "CONFIG_FIRMWARE_INCLUDE_DOGCOM=n" >> $1.config
