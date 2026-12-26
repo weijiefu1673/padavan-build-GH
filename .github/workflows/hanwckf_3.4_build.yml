@@ -16,7 +16,7 @@ permissions: write-all
 
 env:
   GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
-  REPO_URL: https://github.com/weijiefu1673/rt-n56u.git
+  REPO_URL: https://github.com/weijiefu1673/rt-n56u
   REPO_BRANCH: master
   SETTING_SCRIPT: config/hanwckf_3.4_settings.sh
   UPLOAD_FIRMWARE: true
